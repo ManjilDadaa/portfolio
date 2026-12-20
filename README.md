@@ -5,7 +5,7 @@ A modern, responsive portfolio website with interactive Python quiz functionalit
 ## Features
 
 - **Responsive Design**: Works on all devices
-- **Project showcase**: GharBato, StudentOS, HeartSync, and an AI chatbot experiment
+- **Project showcase**: GharBato, StudentOS, Site Mgmt, HeartSync, and an AI chatbot experiment
 - **Interactive Quiz System**: Python learning quizzes with progress tracking
 - **Secure Implementation**: Input sanitization and XSS protection
 - **Performance Optimized**: Lazy loading and efficient DOM manipulation

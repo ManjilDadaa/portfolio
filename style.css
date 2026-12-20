@@ -542,6 +542,14 @@ section {
     background: radial-gradient(120% 120% at 18% 8%, #f0f8f5 0%, #ddeee8 58%, #cfe6dd 100%);
 }
 
+.feature-media--sitemgmt {
+    background: radial-gradient(120% 120% at 18% 8%, #eef7f1 0%, #dceee2 58%, #cbe5d5 100%);
+}
+.feature-media--sitemgmt img {
+    border-radius: 26%;
+    box-shadow: 0 26px 44px -22px rgba(18, 80, 55, 0.55);
+}
+
 .feature-media img {
     width: min(56%, 210px);
     height: auto;

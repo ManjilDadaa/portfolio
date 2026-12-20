@@ -13,6 +13,7 @@ A modern, responsive portfolio website with interactive Python quiz functionalit
 - **Private quiz progress**: Progress is saved locally in the visitor's browser
 - **StudentOS support pages**: Public privacy policy and account-deletion request page for the certificate vault app
 - **GharBato support pages**: Public privacy policy and account-deletion request page for the property marketplace app
+- **Site Mgmt support pages**: Public privacy policy and account-deletion page for the construction management app
 
 ## File Structure
 
@@ -39,6 +40,9 @@ portfolio/
 ├── gharbato-share.html           # Shared-listing landing page (static fallback)
 ├── gharbato-share.css            # Styling for the shared-listing page
 ├── gharbato-share.js             # Renders SharedProperties data on the fallback page
+├── sitemgmt-privacy.html         # Site Mgmt privacy policy
+├── sitemgmt-delete-account.html  # Site Mgmt account-deletion page
+├── sitemgmt-support.css          # Site Mgmt support-page theme
 ├── .well-known/assetlinks.json   # Android App Links verification for /p/* links
 ├── Images/             # Portrait, project artwork, app logos, and favicon
 └── tests/              # Admin console regression tests

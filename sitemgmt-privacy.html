@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Understand how Site Mgmt stores and protects your account, business records, attendance, payments and photos.">
+    <meta name="author" content="Manjil Basnet">
+    <meta name="theme-color" content="#f7faf8">
+    <link rel="canonical" href="https://manjilbasnet.com.np/sitemgmt-privacy.html">
+    <title>Site Mgmt Privacy | Manjil Basnet</title>
+    <link rel="stylesheet" href="style.css?v=20261220-1">
+    <link rel="stylesheet" href="studentos-support.css?v=20261027-4">
+    <link rel="stylesheet" href="sitemgmt-support.css?v=20261220-1">
+</head>
+<body class="studentos-support-page sitemgmt-support-page">
+    <header>
+        <div class="container">
+            <div class="nav-container">
+                <nav aria-label="Main navigation">
+                    <a class="support-brand" href="index.html" aria-label="Site Mgmt privacy information">
+                        <span class="support-brand-mark support-brand-mark--img" aria-hidden="true"><img src="Images/site-mgmt-icon.png" alt="" width="512" height="512"></span>
+                        <span class="support-brand-name"><strong>Site Mgmt</strong><small>Construction management</small></span>
+                    </a>
+                    <button class="nav-toggle" type="button" aria-label="Toggle navigation">
+                        <span></span>
+                    </button>
+                    <ul class="nav-menu">
+                        <li><a href="index.html">Portfolio</a></li>
+                        <li><a href="sitemgmt-privacy.html" aria-current="page">Privacy</a></li>
+                        <li><a href="sitemgmt-delete-account.html">Delete account</a></li>
+                        <li><a href="index.html#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="studentos-page privacy-page">
+        <section class="support-hero" aria-labelledby="privacy-title">
+            <div class="support-breadcrumb"><a href="index.html">Portfolio</a><span aria-hidden="true">/</span><span>Site Mgmt</span></div>
+            <p class="support-eyebrow"><span class="support-eyebrow-dot" aria-hidden="true"></span>Site Mgmt / Privacy</p>
+            <h1 id="privacy-title">Site Mgmt Privacy Policy</h1>
+            <p class="support-hero-copy">Here is what Site Mgmt stores, why it is needed, who can see it, and what happens when you ask for account deletion.</p>
+            <div class="support-meta">
+                <span><strong>Effective</strong> December 20, 2026</span>
+                <span><strong>Applies to</strong> Site Mgmt for Android</span>
+            </div>
+        </section>
+
+        <div class="policy-layout">
+            <aside class="policy-sidebar" aria-label="Privacy policy contents">
+                <p class="policy-sidebar-title">On this page</p>
+                <nav>
+                    <a href="#information"><span>01</span> Information we handle</a>
+                    <a href="#use-storage"><span>02</span> Use and storage</a>
+                    <a href="#sharing"><span>03</span> Sharing and device features</a>
+                    <a href="#providers"><span>04</span> Providers and recipients</a>
+                    <a href="#retention"><span>05</span> Retention and deletion</a>
+                    <a href="#security"><span>06</span> Security</a>
+                    <a href="#contact"><span>07</span> Contact</a>
+                </nav>
+                <div class="policy-sidebar-help">
+                    <span class="help-mark" aria-hidden="true">?</span>
+                    <p>Need your account removed?</p>
+                    <a href="sitemgmt-delete-account.html">Go to deletion request <span aria-hidden="true">&rarr;</span></a>
+                </div>
+            </aside>
+
+            <article class="policy-document">
+                <section class="policy-section" id="information">
+                    <p class="policy-kicker">01 / Information</p>
+                    <h2>Information Site Mgmt handles</h2>
+                    <p>Site Mgmt is a construction management app operated by Manjil Basnet. When you create a workspace and record work in the app, it handles:</p>
+                    <ul class="policy-list">
+                        <li><strong>Account information</strong><span>Your email address and Supabase account identifier. Supabase Auth processes your login details to authenticate your account. If you join a workspace with a join code, the app links your account to that workspace.</span></li>
+                        <li><strong>Business and workspace details</strong><span>The business name you enter, workspace settings such as language, rounding and date style, and the names of workspace members.</span></li>
+                        <li><strong>Worker records</strong><span>Information you enter about workers, such as name, phone number, role, address, joining date, wage, and a profile photo if you add one.</span></li>
+                        <li><strong>Attendance and payroll records</strong><span>Work dates, hours worked, the client or site you pick for a worked day, wage history, payments given to workers, and month settlements.</span></li>
+                        <li><strong>Client, site and money records</strong><span>Client names and contact details, site details, money received, purchases, bills, invoices, dues, and any cheque, transfer or bill photo you attach.</span></li>
+                        <li><strong>Device data</strong><span>The app keeps a local copy of your workspace data and unsent changes on your phone so it can work offline. Login tokens, the optional PIN hash, and the lock setting are stored on the device. If you enable biometric unlock, Android handles the check and the app never receives your fingerprint or face data.</span></li>
+                    </ul>
+                </section>
+
+                <section class="policy-section" id="use-storage">
+                    <p class="policy-kicker">02 / Use and storage</p>
+                    <h2>How information is used and stored</h2>
+                    <p>Site Mgmt uses this information to sign you in, show your clients, sites, workers, attendance, bills and dues, calculate wages and totals, make PDF and CSV reports, and sync your data between devices. Supabase provides authentication, database, and file-storage services. Data is sent over HTTPS, and new photos are stored in private buckets with workspace-scoped access policies.</p>
+                    <div class="policy-callout"><span class="callout-icon" aria-hidden="true">i</span><p>Site Mgmt does not sell your personal information, does not show ads, and does not include analytics or advertising SDKs. You choose photos through your device file picker; the app does not read your contacts or your location.</p></div>
+                </section>
+
+                <section class="policy-section" id="sharing">
+                    <p class="policy-kicker">03 / Sharing and device features</p>
+                    <h2>Sharing and device features</h2>
+                    <p>Every workspace is separate. Row-level security in the database means only accounts that belong to a workspace can read or write its records and photos. If you add a teammate with a join code, that person can see and edit the workspace data.</p>
+                    <p>When you choose to share a statement or report, the app makes the PDF or text on your device and passes it to the app you pick, such as WhatsApp or your file manager. That app then handles the file under its own privacy policy. Device lock uses the PIN you set or Android biometrics; the PIN is stored as a hash.</p>
+                </section>
+
+                <section class="policy-section" id="providers">
+                    <p class="policy-kicker">04 / Providers and recipients</p>
+                    <h2>Who can process or receive information</h2>
+                    <p>Supabase processes account and business data to provide Site Mgmt authentication, database, and storage services. Google Play services handle app distribution and updates. Except for the sharing action you start yourself, Site Mgmt does not send your data to other people or companies.</p>
+                    <p>Workers, clients and other people whose details a business enters into Site Mgmt are recorded by that business. If you are a worker and want a record corrected or removed, ask the business that uses Site Mgmt first; verified requests can also come to the developer using the contact details below.</p>
+                </section>
+
+                <section class="policy-section" id="retention">
+                    <p class="policy-kicker">05 / Retention</p>
+                    <h2>Retention and deletion</h2>
+                    <p>Your account information and workspace data are kept while your account is active. You can delete or edit individual records in the app at any time. To request deletion of your account and the data linked to it, email the address on the <a href="sitemgmt-delete-account.html">Site Mgmt account deletion page</a>.</p>
+                    <p>We will verify the request using the email linked to the account and aim to complete verified requests within 30 days. Deletion removes the account, its login, and the workspace records and photos linked to it. Limited copies may stay in service-provider backups until those backups expire under the provider's retention schedule. We may keep information where required by law or needed to resolve disputes or fraud, and will explain any such retention when it applies.</p>
+                </section>
+
+                <section class="policy-section" id="security">
+                    <p class="policy-kicker">06 / Security</p>
+                    <h2>Security</h2>
+                    <p>Site Mgmt uses HTTPS for network traffic, Supabase authentication, and row-level security policies to restrict access to each workspace. The app also offers an optional PIN or biometric lock on the device. No online service can guarantee absolute security, and Site Mgmt data is not end-to-end encrypted.</p>
+                </section>
+
+                <section class="policy-section" id="contact">
+                    <p class="policy-kicker">07 / Get in touch</p>
+                    <h2>Questions about privacy?</h2>
+                    <p>Email <a href="mailto:dev.manjil.c@gmail.com">dev.manjil.c@gmail.com</a> or use the <a href="index.html#contact">contact form</a> on Manjil Basnet's portfolio website. This policy applies to the Site Mgmt app; other projects on the portfolio handle information under their own policies.</p>
+                </section>
+
+                <p class="policy-document-footer">Site Mgmt &middot; Privacy policy &middot; Updated December 20, 2026</p>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Manjil Basnet. All rights reserved.</p>
+            <p class="legal-footer-links">
+                <a href="sitemgmt-privacy.html" aria-current="page">Site Mgmt privacy</a>
+                <a href="sitemgmt-delete-account.html">Delete Site Mgmt account</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=20261027-1"></script>
+</body>
+</html>

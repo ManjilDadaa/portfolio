@@ -57,6 +57,7 @@
     };
 
     var memorySession = null;
+    var memoryRefreshToken = null;
     var PREF_KEY = 'gharbato-admin-prefs-v1';
 
     function readPrefs() {
@@ -459,8 +460,12 @@
 
     function writeSession(session) {
         memorySession = session;
+        memoryRefreshToken = session && session.refreshToken ? String(session.refreshToken) : null;
         try {
-            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+            // The long-lived refresh token stays in memory; storage keeps only the short-lived id token.
+            var persist = Object.assign({}, session);
+            delete persist.refreshToken;
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
         } catch (error) {
             // Memory fallback is enough for this tab.
         }
@@ -468,6 +473,7 @@
 
     function clearSession() {
         memorySession = null;
+        memoryRefreshToken = null;
         try {
             sessionStorage.removeItem(STORAGE_KEY);
         } catch (error) {
@@ -530,15 +536,20 @@
         return session;
     }
 
+    function canRefreshSession() {
+        return !!(memoryRefreshToken || (state.session && state.session.refreshToken));
+    }
+
     async function forceRefreshToken() {
         var generation = state.sessionGeneration;
         var current = readSession() || state.session;
-        if (!current || !current.refreshToken) {
+        var refreshToken = memoryRefreshToken || (state.session && state.session.refreshToken) || (current && current.refreshToken) || '';
+        if (!current || !refreshToken) {
             throw authError('The session expired. Sign in again.');
         }
         var body = new URLSearchParams();
         body.set('grant_type', 'refresh_token');
-        body.set('refresh_token', current.refreshToken);
+        body.set('refresh_token', refreshToken);
         var response;
         try {
             response = await fetch(TOKEN_URL + '?key=' + enc(API_KEY), {
@@ -3088,7 +3099,8 @@
         showApp();
         render();
         try {
-            await forceRefreshToken();
+            // A restored tab has no refresh credential, so keep the cached id token until it lapses.
+            if (canRefreshSession()) await forceRefreshToken();
         } catch (error) {
             if (error && error.authFailure) {
                 signOut(error.message);

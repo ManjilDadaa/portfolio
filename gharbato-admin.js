@@ -236,7 +236,7 @@
         var user = state.users[property.ownerId] || {};
         return {
             name: user.fullName || user.userName || user.name || property.ownerName || 'Unknown owner',
-            email: user.email || property.ownerEmail || '',
+            email: user.email || '',
             image: user.profileImageUrl || property.ownerImageUrl || '',
             phone: user.phoneNo || ''
         };

@@ -1,16 +1,17 @@
 /**
  * GharBato shared listing page.
  *
- * Reads the public projection at SharedProperties/<key> (written by the admin
- * console, see share-worker/README.md for the field contract). This page is the
- * static fallback; when the share worker is deployed, /p/<key> serves the same
- * data with server-rendered Open Graph tags.
+ * Reads the public projection from the share worker's /v1/public/property/<key>
+ * route (which reads SharedProperties/<key> with its service account, see
+ * share-worker/README.md for the field contract). This page is the static
+ * fallback; when the share worker is deployed, /p/<key> serves the same data
+ * with server-rendered Open Graph tags.
  */
 (function () {
     'use strict';
 
     var CONFIG = {
-        databaseUrl: 'https://gharbatodb-default-rtdb.firebaseio.com',
+        publicPropertyPath: '/v1/public/property/',
         siteOrigin: 'https://manjilbasnet.com.np',
         sharePath: '/p',
         appPackage: 'com.gharbato.nepal.mobile',
@@ -417,21 +418,29 @@
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT) : 0;
 
-        fetch(CONFIG.databaseUrl + '/SharedProperties/' + encodeURIComponent(key) + '.json', {
+        fetch(CONFIG.publicPropertyPath + encodeURIComponent(key), {
             cache: 'no-store',
             signal: controller ? controller.signal : undefined
         }).then(function (response) {
-            return response.json().catch(function () { return null; });
-        }).then(function (data) {
+            return response.json().catch(function () { return null; }).then(function (payload) {
+                return { ok: response.ok, status: response.status, payload: payload };
+            });
+        }).then(function (result) {
             clearTimeout(timer);
-            if (!data || typeof data !== 'object' || !text(data.title)) {
+            if (result.status === 503 || result.status >= 500) {
+                showState('We could not load this listing',
+                    'Check your connection and try again.', { retry: true });
+                return;
+            }
+            var property = result.ok && result.payload ? result.payload.property : null;
+            if (!property || typeof property !== 'object' || !text(property.title)) {
                 showState('This listing is no longer available',
                     'It may have been rented, sold, removed by the owner, or is still waiting for review.',
                     { retry: false });
                 return;
             }
-            data.key = key;
-            render(data);
+            if (!property.key) property.key = key;
+            render(property);
         }).catch(function () {
             clearTimeout(timer);
             showState('We could not load this listing',

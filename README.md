@@ -81,8 +81,9 @@ How the pieces fit:
 
 1. `SharedProperties/<key>` in the Realtime Database is the only public listing
    node. It holds a whitelisted projection (no owner e-mail, contact details,
-   viewer list or exact coordinates) and is readable by anyone, writable only
-   by the admin UID.
+   viewer list or exact coordinates), is writable only by the admin UID, and is
+   read by the share Worker with its service account so the read keeps working
+   once App Check is enforced on the database.
 2. The admin console writes that projection whenever it loads listings and on
    approve / reject / delete (see `syncSharedProperties` in
    `gharbato-admin.js`). The Listings page also has a **Sync share links**
@@ -90,11 +91,12 @@ How the pieces fit:
 3. `/p/*` is served by the `gharbato-share` Worker
    (`GharBato/share-worker/`), which renders the page with Open Graph tags so
    WhatsApp, Telegram and Viber show a photo, title and price. Attach the
-   route `manjilbasnet.com.np/p/*` to that Worker in Cloudflare; the rest of
-   the domain stays on GitHub Pages.
+   routes `manjilbasnet.com.np/p/*` and `manjilbasnet.com.np/v1/public/*` to
+   that Worker in Cloudflare; the rest of the domain stays on GitHub Pages.
 4. `gharbato-share.html?id=<key>` is the static fallback for when the Worker is
-   not deployed. It renders the same data in the browser, without rich link
-   previews.
+   not deployed. It fetches `/v1/public/property/<key>` and renders the same
+   data in the browser, without rich link previews; it never reads the database
+   directly.
 5. `.well-known/assetlinks.json` verifies the App Link for the release
    (`com.gharbato.nepal.mobile`) and debug (`com.example.gharbato`) packages.
 

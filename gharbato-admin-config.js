@@ -14,5 +14,5 @@ window.GHARBATO_ADMIN_CONFIG = {
     projectId: "gharbatodb",
     adminUid: "0JUEhcfPheQkBhlkoTLlfTm8uwE3",
     // Cloudflare Worker endpoint that mints short-lived App Check tokens for this console.
-    appCheckUrl: "https://gharbato-upload.dev-manjil-c.workers.dev/v1/admin/app-check-token"
+    appCheckUrl: "https://manjilbasnet.com.np/v1/admin/app-check-token"
 };

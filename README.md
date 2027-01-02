@@ -64,6 +64,13 @@ The web key is restricted to Identity Toolkit (sign-in) and Token Service
 referrers allowed. The admin console is available by its direct URL and is not
 linked from the public homepage.
 
+Because Firebase App Check is enforced for sign-in, the console asks for an admin
+panel key at sign-in. The key is kept in memory only and is exchanged with the
+Cloudflare Worker (`/v1/admin/app-check-token`) for short-lived App Check tokens
+that are attached to sign-in, session refresh and database requests. Reloading
+the page or signing out clears it, so the key must be entered again. The key is
+held outside the repository alongside the other admin credentials.
+
 ## GharBato share links
 
 App users share a listing as `https://manjilbasnet.com.np/p/<propertyKey>`.

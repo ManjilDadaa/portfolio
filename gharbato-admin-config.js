@@ -12,5 +12,7 @@ window.GHARBATO_ADMIN_CONFIG = {
     apiKey: "AIzaSyBPRxD0U6FPbHYJgJFJXwSFxozZi6ZDX_E",
     databaseURL: "https://gharbatodb-default-rtdb.firebaseio.com",
     projectId: "gharbatodb",
-    adminUid: "0JUEhcfPheQkBhlkoTLlfTm8uwE3"
+    adminUid: "0JUEhcfPheQkBhlkoTLlfTm8uwE3",
+    // Cloudflare Worker endpoint that mints short-lived App Check tokens for this console.
+    appCheckUrl: "https://gharbato-upload.dev-manjil-c.workers.dev/v1/admin/app-check-token"
 };

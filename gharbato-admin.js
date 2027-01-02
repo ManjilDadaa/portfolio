@@ -8,6 +8,7 @@
     var STORAGE_KEY = 'gharbato-admin-session-v1';
     var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
     var TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';
+    var APP_CHECK_URL = String(cfg.appCheckUrl || '');
 
     var state = {
         session: null,
@@ -58,6 +59,8 @@
 
     var memorySession = null;
     var memoryRefreshToken = null;
+    var memoryPanelKey = null;
+    var appCheckTokenCache = { token: '', expiresAt: 0 };
     var PREF_KEY = 'gharbato-admin-prefs-v1';
 
     function readPrefs() {
@@ -506,12 +509,49 @@
         return payload && payload.error && payload.error.message ? payload.error.message : fallback;
     }
 
-    async function signIn(email, password) {
+    function isAppCheckFailure(code) {
+        return /app.?check|attest/i.test(String(code || ''));
+    }
+
+    async function mintAppCheckToken(panelKey) {
+        var response;
+        try {
+            response = await fetch(APP_CHECK_URL, {
+                method: 'POST',
+                headers: { 'X-Admin-Key': panelKey },
+                cache: 'no-store'
+            });
+        } catch (error) {
+            throw new Error('Network error. Check your connection.');
+        }
+        var data = await response.json().catch(function () { return {}; });
+        if (response.status === 401) throw new Error('The admin panel key is not valid.');
+        if (response.status === 429) throw new Error('Too many attempts. Try again later.');
+        if (!response.ok || !data.token) {
+            throw new Error('App verification is temporarily unavailable. Try again in a moment.');
+        }
+        var seconds = parseInt(String(data.ttl || '3600'), 10) || 3600;
+        appCheckTokenCache = { token: String(data.token), expiresAt: Date.now() + seconds * 1000 };
+        return appCheckTokenCache.token;
+    }
+
+    async function getAppCheckToken(forceRefresh) {
+        if (!APP_CHECK_URL) return '';
+        if (!forceRefresh && appCheckTokenCache.token && appCheckTokenCache.expiresAt - Date.now() > 300000) {
+            return appCheckTokenCache.token;
+        }
+        if (!memoryPanelKey) throw authError('Enter the panel key and sign in again.');
+        return mintAppCheckToken(memoryPanelKey);
+    }
+
+    async function signIn(email, password, panelKey) {
+        if (!APP_CHECK_URL) throw new Error('App verification is not configured.');
+        var appCheck = await mintAppCheckToken(panelKey);
         var response;
         try {
             response = await fetch(AUTH_URL + '?key=' + enc(API_KEY), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-Firebase-AppCheck': appCheck },
                 body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
             });
         } catch (error) {
@@ -519,11 +559,17 @@
         }
         var data = await response.json().catch(function () { return {}; });
         if (!response.ok) {
-            throw new Error(authMessage(authCode(data), 'Sign in failed.'));
+            var code = authCode(data);
+            if (isAppCheckFailure(code)) {
+                appCheckTokenCache = { token: '', expiresAt: 0 };
+                throw new Error('App verification failed. Reload the page and try again.');
+            }
+            throw new Error(authMessage(code, 'Sign in failed.'));
         }
         if (String(data.localId || '') !== ADMIN_UID) {
             throw new Error('This account is not authorized for the admin console.');
         }
+        memoryPanelKey = panelKey;
         var session = {
             idToken: data.idToken,
             refreshToken: data.refreshToken,
@@ -550,17 +596,36 @@
         var body = new URLSearchParams();
         body.set('grant_type', 'refresh_token');
         body.set('refresh_token', refreshToken);
+        var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+        var appCheck = APP_CHECK_URL ? await getAppCheckToken(false) : '';
+        if (appCheck) headers['X-Firebase-AppCheck'] = appCheck;
         var response;
         try {
             response = await fetch(TOKEN_URL + '?key=' + enc(API_KEY), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: headers,
                 body: body.toString()
             });
         } catch (error) {
             throw new Error('Network error. Check your connection.');
         }
         var data = await response.json().catch(function () { return {}; });
+        if (!response.ok && isAppCheckFailure(authCode(data))) {
+            appCheckTokenCache = { token: '', expiresAt: 0 };
+            appCheck = await getAppCheckToken(true);
+            headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (appCheck) headers['X-Firebase-AppCheck'] = appCheck;
+            try {
+                response = await fetch(TOKEN_URL + '?key=' + enc(API_KEY), {
+                    method: 'POST',
+                    headers: headers,
+                    body: body.toString()
+                });
+            } catch (error) {
+                throw new Error('Network error. Check your connection.');
+            }
+            data = await response.json().catch(function () { return {}; });
+        }
         if (!state.session || generation !== state.sessionGeneration) {
             throw authError('The session ended. Sign in again.');
         }
@@ -611,8 +676,10 @@
         if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
             init.signal = AbortSignal.timeout(20000);
         }
+        var appCheck = APP_CHECK_URL ? await getAppCheckToken(false) : '';
+        init.headers = appCheck ? { 'X-Firebase-AppCheck': appCheck } : {};
         if (options.body !== undefined) {
-            init.headers = { 'Content-Type': 'application/json' };
+            init.headers['Content-Type'] = 'application/json';
             init.body = JSON.stringify(options.body);
         }
         var response;
@@ -632,6 +699,7 @@
         }
         if (options.onProgress) options.onProgress(response.status);
         if (response.status === 401 && !options.retried) {
+            appCheckTokenCache = { token: '', expiresAt: 0 };
             var fresh = await forceRefreshToken();
             var retry = Object.assign({}, options, { token: fresh.idToken, retried: true });
             return dbRequest(path, retry);
@@ -649,6 +717,9 @@
             var message = data && typeof data === 'object' && data.error ? String(data.error) : String(data || ('Request failed (' + response.status + ')'));
             if (message === 'Permission denied') {
                 throw new Error('Permission denied. This account does not have admin access.');
+            }
+            if (response.status === 401) {
+                throw new Error('GharBato could not verify this browser session. Reload the page and sign in again.');
             }
             throw new Error(message);
         }
@@ -2996,6 +3067,8 @@
         if (login) login.hidden = false;
         if (app) app.hidden = true;
         setLoginError(message || '');
+        var panel = $('#login-panel-key');
+        if (panel) panel.value = '';
         var email = $('#login-email');
         if (email) email.focus();
     }
@@ -3008,6 +3081,8 @@
         closeModal();
         clearKycObjectUrls();
         clearSession();
+        memoryPanelKey = null;
+        appCheckTokenCache = { token: '', expiresAt: 0 };
         state.session = null;
         state.loaded = false;
         state.busy = false;
@@ -3041,17 +3116,23 @@
         event.preventDefault();
         var email = ($('#login-email').value || '').trim();
         var password = $('#login-password').value || '';
+        var panelKey = ($('#login-panel-key').value || '').trim();
         var button = $('#login-submit');
         setLoginError('');
         if (!email || !password) {
             setLoginError('Enter your email and password.');
             return;
         }
+        if (!panelKey) {
+            setLoginError('Enter the admin panel key.');
+            return;
+        }
         button.disabled = true;
         button.textContent = 'Signing in…';
         try {
-            await signIn(email, password);
+            await signIn(email, password, panelKey);
             $('#login-password').value = '';
+            $('#login-panel-key').value = '';
             state.view = initialView();
             state.loaded = false;
             state.supportUid = null;
@@ -3094,13 +3175,18 @@
             return;
         }
 
+        if (!canRefreshSession()) {
+            // A reloaded tab has neither the refresh token nor the panel key, so start fresh.
+            clearSession();
+            showLogin('Sign in again to continue.');
+            return;
+        }
         state.session = saved;
         state.view = initialView();
         showApp();
         render();
         try {
-            // A restored tab has no refresh credential, so keep the cached id token until it lapses.
-            if (canRefreshSession()) await forceRefreshToken();
+            await forceRefreshToken();
         } catch (error) {
             if (error && error.authFailure) {
                 signOut(error.message);
